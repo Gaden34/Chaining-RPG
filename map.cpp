@@ -6,7 +6,7 @@
 using json = nlohmann::json;
 
 
-Map::Map(MapData& data) : id(data.id), darkenOutside(data.darkenOutside), worldPosition(data.worldPosition), transitions(data.transitions) {
+Map::Map(MapData& data) : id(data.id), darkenOutside(data.darkenOutside), type(data.type), worldPosition(data.worldPosition), transitions(data.transitions) {
 	texture.loadFromFile("assets/" + data.texturePath + ".png");
 	backgroundSprite.setTexture(texture, true);
 	foregroundSprite.setTexture(texture, true);
@@ -19,6 +19,8 @@ Map::Map(MapData& data) : id(data.id), darkenOutside(data.darkenOutside), worldP
 
 	collisionMap.loadFromFile("assets/" + data.collisionMapPath + ".png");
 
+	std::cout << "Collision map loaded for: " << id << " - " << collisionMap.getSize().x << "x" << collisionMap.getSize().y << std::endl;
+
 }
 
 void Map::drawBackground(sf::RenderTarget& target) {
@@ -26,6 +28,9 @@ void Map::drawBackground(sf::RenderTarget& target) {
 }
 
 void Map::drawForeground(sf::RenderTarget& target) {
+	if (texture.getSize().x <= 960)
+		return;
+
 	target.draw(foregroundSprite);
 }
 
@@ -163,8 +168,10 @@ CollisionBoxCorners getCollisionBoxCorners(const sf::FloatRect& rect) {
 }
 
 bool Map::containsWorldPosition(sf::Vector2f position) const {
+	sf::Vector2u size = collisionMap.getSize();
+
 	return position.x >= worldPosition.x && 
 		position.y >= worldPosition.y &&
-		position.x <= worldPosition.x + getSize().x &&
-		position.y <= worldPosition.y + getSize().y;
+		position.x < worldPosition.x + size.x &&
+		position.y < worldPosition.y + size.y;
 }

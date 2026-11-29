@@ -92,7 +92,8 @@ public:
 	bool checkForEncounter(float dt, Player& player);
 
 	MapTransition* getTransitionAtPosition(const sf::FloatRect& currentBounds, const sf::FloatRect& previousBounds, const std::optional<TransitionDirection>& horizontal, const std::optional<TransitionDirection>& vertical);
-
+	void updateCurrentMap();
 	void savePlayerPosition(const sf::Vector2f& pos) { playerPosition = pos; }
 	World& getWorld() { return world; }
+	sf::FloatRect& getCameraBounds();
 };

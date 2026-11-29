@@ -4,6 +4,7 @@
       "id": "BurumiaMap",
       "texture": "BurumiaMap",
       "collisionMap": "BurumiaCollisionMap",
+      "type": "Exterior",
       "worldPosition": {
         "x": 0.0,
         "y": 0.0
@@ -57,6 +58,7 @@
       "texture": "BurumiaMapHouse1",
       "collisionMap": "BurumiaHouseCollisionMap",
       "darkenOutside": true,
+      "type": "Interior",
       "worldPosition": {
         "x": 0.0,
         "y": 0.0
@@ -79,6 +81,7 @@
       "texture": "BurumiaMapHouse2",
       "collisionMap": "BurumiaHouseCollisionMap",
       "darkenOutside": true,
+      "type": "Interior",
       "worldPosition": {
         "x": 0.0,
         "y": 0.0
@@ -101,6 +104,7 @@
       "texture": "BurumiaMapHouse3",
       "collisionMap": "BurumiaHouseCollisionMap",
       "darkenOutside": true,
+      "type": "Interior",
       "worldPosition": {
         "x": 0.0,
         "y": 0.0
@@ -123,6 +127,7 @@
       "texture": "BurumiaMapHouse4",
       "collisionMap": "BurumiaHouseCollisionMap",
       "darkenOutside": true,
+      "type": "Interior",
       "worldPosition": {
         "x": 0.0,
         "y": 0.0
@@ -143,7 +148,8 @@
     {
       "id": "BurumiaForestMap",
       "texture": "BurumiaForestMap",
-      "collisionMap": "BurumiaForestMap",
+      "collisionMap": "BurumiaForestCollisionMap",
+      "type": "Exterior",
       "worldPosition": {
         "x": 960.0,
         "y": 0.0
@@ -152,7 +158,8 @@
     {
       "id": "BurumiaForestMap2",
       "texture": "BurumiaForestMap2",
-      "collisionMap": "BurumiaForestMap2",
+      "collisionMap": "BurumiaForestCollisionMap2",
+      "type": "Exterior",
       "worldPosition": {
         "x": 1920.0,
         "y": 0.0
@@ -161,7 +168,8 @@
     {
       "id": "BurumiaForestMap3",
       "texture": "BurumiaForestMap3",
-      "collisionMap": "BurumiaForestMap3",
+      "collisionMap": "BurumiaForestCollisionMap3",
+      "type": "Exterior",
       "worldPosition": {
         "x": 960.0,
         "y": 640.0

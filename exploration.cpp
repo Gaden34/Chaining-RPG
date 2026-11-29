@@ -9,10 +9,8 @@ Exploration::Exploration(std::mt19937& rng, std::vector<Player>& party, MessageL
 }
 
 void Exploration::start(Player& player) {
+	world.setCurrentMap("BurumiaMap");
 	world.loadMap("BurumiaMap");
-	world.loadMap("BurumiaForestMap");
-	world.loadMap("BurumiaForestMap2");
-	world.loadMap("BurumiaForestMap3");
 	player.setPosition(playerPosition.x, playerPosition.y);
 	player.getWalkAnimation().setFrame(1);
 }
@@ -20,7 +18,8 @@ void Exploration::start(Player& player) {
 void Exploration::update(float dt, InputHandler& inputHandler) {
 	party[0].update(dt, inputHandler, world);
 	setCamera(party[0]);
-
+	world.updateMapLoading(getCameraBounds());
+	updateCurrentMap();
 	openFieldMenu(inputHandler);
 
 	if (currentState == ExplorationState::FieldMenu) {
@@ -68,6 +67,33 @@ void Exploration::setCamera(Player& player) {
 		+ player.Character::getGlobalBounds().height / 2.f;
 
 	camera.setCenter(cameraX, cameraY);
+}
+
+void Exploration::updateCurrentMap() {
+	if (world.getWorldMode() == WorldMode::Interior) {
+		return;
+	}
+
+	playerPosition = party[0].getPosition();
+
+	for (const auto& map : world.getLoadedMaps()) {
+		if (map->getType() != MapType::Exterior)
+			continue;
+
+		sf::Vector2f mapPosition = map->getPosition();
+
+		if (playerPosition.x >= mapPosition.x &&
+			playerPosition.x < mapPosition.x + 960.f &&
+			playerPosition.y >= mapPosition.y &&
+			playerPosition.y < mapPosition.y + 640.f) {
+
+			if (map->getID() != world.getCurrentMapID()) {
+				world.setCurrentMap(map->getID());
+			}
+
+			break;
+		}
+	}
 }
 
 void Exploration::openFieldMenu(InputHandler& inputHandler) {
@@ -307,5 +333,13 @@ void FieldMenu::handleStatusScreen(const InputHandler& inputHandler, std::vector
 	if (inputHandler.wasPressed(InputAction::Cancel)) {
 		currentState = FieldMenuState::Main;
 	}
+}
+
+sf::FloatRect& Exploration::getCameraBounds() {
+	sf::Vector2f cameraSize = camera.getSize();
+	sf::Vector2f cameraTopLeft = camera.getCenter() - cameraSize / 2.f;
+
+	sf::FloatRect cameraBounds(cameraTopLeft, cameraSize);
+	return cameraBounds;
 }
 

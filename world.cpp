@@ -44,6 +44,7 @@ void World::loadMapData() {
 		mapData.texturePath = mapJson.value("texture", "");
 		mapData.collisionMapPath = mapJson.value("collisionMap", "");
 		mapData.darkenOutside = mapJson.value("darkenOutside", false);
+		mapData.type = mapJson.value("type", "Exterior") == "Interior" ? MapType::Interior : MapType::Exterior;
 		if (mapJson.contains("worldPosition")) {
 			mapData.worldPosition = sf::Vector2f(
 				mapJson["worldPosition"].value("x", 0.f),
@@ -54,71 +55,111 @@ void World::loadMapData() {
 			mapData.transitions = Map::loadTransitionsFromJson(mapData.id, "maps.json");
 		}
 		mapDefinitions[mapData.id] = mapData;
+		std::cout << mapData.id << " loaded." << std::endl;
 	}
 }
 
 void World::loadMap(const std::string& mapID) {
-
-	if (isMapLoaded(mapID)) return;
-
-	MapData mapData;
-
-	std::ifstream file("maps.json");
-	if (!file.is_open()) {
-		std::cerr << "Failed to open maps JSON: maps.json" << std::endl;
+	std::cout << "World address: " << this << std::endl;
+	std::cout << "\nloadMap called with: " << mapID << std::endl;
+	if (isMapLoaded(mapID)) {
+		std::cout << "Map is already loaded: " << mapID << std::endl;
 		return;
 	}
 
-	json data;
-	file >> data;
+	auto it = mapDefinitions.find(mapID);
 
-	for (const auto& mapJson : data["maps"]) {
-		if (mapJson.value("id", "") != mapID)
-			continue;
-
-		// Load map data from JSON
-		mapData.id = mapID;
-		mapData.texturePath = mapJson.value("texture", "");
-		mapData.collisionMapPath = mapJson.value("collisionMap", "");
-		mapData.darkenOutside = mapJson.value("darkenOutside", false);
-		drawExteriorDarkened = mapData.darkenOutside;
-			
-
-		if (mapJson.contains("worldPosition")) {
-			mapData.worldPosition = sf::Vector2f(
-				mapJson["worldPosition"].value("x", 0.f),
-				mapJson["worldPosition"].value("y", 0.f)
-			);
-		}
-		if (mapJson.contains("transitions")) {
-			mapData.transitions = Map::loadTransitionsFromJson(mapID, "maps.json");
-		}
-
-		auto newMap = std::make_unique<Map>(mapData);
-		currentMap = newMap.get();
-		loadedMaps.push_back(std::move(newMap));
-
-			std::cout << "Loaded map: " << mapID << std::endl;
-			std::cout << "Loaded maps: " << loadedMaps.size() << std::endl;
-			std::cout << "Position: "
-				<< mapData.worldPosition.x << ", "
-				<< mapData.worldPosition.y << std::endl;
-
+	if (it == mapDefinitions.end()) {
+		std::cout << "Map ID NOT FOUND in mapDefinitions: " << mapID << std::endl;
 		return;
 	}
-	std::cerr << "Map not found: " << mapID << std::endl;
+
+	std::cout << "Map found in mapDefinitions: " << mapID << std::endl;
+
+	MapData mapData = it->second;
+
+	drawExteriorDarkened = mapData.darkenOutside;
+
+	auto newMap = std::make_unique<Map>(mapData);
+	loadedMaps.push_back(std::move(newMap));
+
+	std::cout << "Loaded map: " << mapID << std::endl;
+	std::cout << "Loaded maps: " << loadedMaps.size() << std::endl;
+	std::cout << "Position: "
+		<< mapData.worldPosition.x << ", "
+		<< mapData.worldPosition.y << std::endl;
 }
 
 std::vector<std::unique_ptr<Map>>& World::getLoadedMaps() {
 	return loadedMaps;
 }
 
-void World::unloadCurrentMap(sf::Vector2f position) {
+void World::updateMapLoading(const sf::FloatRect& cameraBounds) {
+	if (worldMode == WorldMode::Interior) {
+		return;
+	}
+	float buffer = 100.f;
+
+	sf::FloatRect loadingBounds(
+		cameraBounds.left - buffer,
+		cameraBounds.top - buffer,
+		cameraBounds.width + 2 * buffer,
+		cameraBounds.height + 2 * buffer
+	);
+
+	for (const auto& [mapID, mapData] : mapDefinitions) {
+		if (mapData.type != MapType::Exterior)
+			continue;
+
+		sf::FloatRect mapBounds(
+			mapData.worldPosition,
+			sf::Vector2f(960.f, 640.f)
+		);
+
+		if (loadingBounds.intersects(mapBounds)) {
+			if (!isMapLoaded(mapID)) {
+				loadMap(mapID);
+			}
+		}
+		else {
+			if (isMapLoaded(mapID) && mapID != currentMapID) {
+				unloadMap(mapID);
+			}
+		}
+	}
+}
+
+void World::unloadMap(const std::string& mapID) {
 	for (auto it = loadedMaps.begin(); it != loadedMaps.end(); ++it) {
-		if ((*it)->containsWorldPosition(position)) {
+		if ((*it)->getID() == mapID) {
 			std::cout << "Unloading map: " << (*it)->getID() << std::endl;
 			loadedMaps.erase(it);
 			return;
+		}
+	}
+}
+
+void World::setCurrentMap(const std::string& mapID) {
+	std::cout << "loadedMaps size inside setCurrentMap: "
+		<< loadedMaps.size() << std::endl;
+	std::cout << "World address: " << this << std::endl;
+	std::cout << "Attempting to set current map to: " << mapID << std::endl;
+	std::cout << "Currently loaded maps:" << std::endl;
+	currentMapID = mapID;
+
+	for (const auto& map : loadedMaps) {
+		if (map->getID() == mapID) {
+			currentMap = map.get();
+
+			if (currentMap->getType() == MapType::Interior) {
+				worldMode = WorldMode::Interior;
+				std::cout << "World mode set to Interior." << std::endl;
+			}
+			else {
+				worldMode = WorldMode::Exterior;
+				std::cout << "World mode set to Exterior." << std::endl;
+			}
+			break;
 		}
 	}
 }

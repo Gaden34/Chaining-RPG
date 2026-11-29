@@ -18,12 +18,17 @@ struct MapTransition {
 	std::optional<sf::Vector2f> spawnPosition;
 };
 
+enum class MapType {
+	Interior,
+	Exterior
+};
 
 struct MapData {
 	std::string id;
 	std::string texturePath;
 	std::string collisionMapPath;
 	bool darkenOutside = false;
+	MapType type = MapType::Exterior;
 	sf::Vector2f worldPosition;
 	std::vector<MapTransition> transitions;
 
@@ -44,6 +49,7 @@ private:
 	sf::Sprite foregroundSprite;
 	sf::Image collisionMap;
 	bool darkenOutside = false;
+	MapType type = MapType::Exterior;
 	sf::Vector2f worldPosition;
 	std::string id;
 
@@ -69,6 +75,7 @@ public:
 	sf::Image& getCollisionMap() { return collisionMap; }
 	std::vector<MapTransition>& getTransitions() { return transitions; }
 	std::string getID() const { return id; }
+	MapType getType() const { return type; }
 	MapTransition* getTransitionAtPosition(const sf::FloatRect& currentBounds, const sf::FloatRect& previousBounds, const std::optional<TransitionDirection>& horizontal, const std::optional<TransitionDirection>& vertical);
 	bool canTriggerTransition(const sf::FloatRect& currentFeet, const sf::FloatRect& previousFeet, const MapTransition& transition, TransitionDirection direction) const;
 	static std::vector<MapTransition> loadTransitionsFromJson(const std::string& mapId, const std::string& filePath);

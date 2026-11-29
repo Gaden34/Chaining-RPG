@@ -12,6 +12,7 @@ Game::Game() : combat(party, messageLog, rng), combatTestSetup(party, messageLog
 	gameTexture.create(640, 360);
 	SkillDatabase::loadSkills("skills.json");
 	ItemDatabase::loadItems("items.json");
+	exploration.getWorld().loadMapData();
 	// Reserve space for party members to avoid moving Player objects
 	// which can invalidate sf::Sprite texture pointers (white squares).
 	party.reserve(2);
@@ -170,11 +171,15 @@ void Game::updateExploration(float dt) {
 	MapTransition* transition = exploration.getTransitionAtPosition(party[0].getCollisionBox(party[0].getSprite().getPosition()), party[0].getPreviousCollisionBox(),
 		party[0].getHorizontalDirection(), party[0].getVerticalDirection());
 	if (transition) {
+		std::string oldMapID = exploration.getWorld().getCurrentMapID();
 		std::string targetMapID = transition->targetMapID;
 		auto spawnPosition = transition->spawnPosition;
 
-		exploration.getWorld().unloadCurrentMap(party[0].getPosition());
 		exploration.getWorld().loadMap(targetMapID);
+		exploration.getWorld().setCurrentMap(targetMapID);
+		exploration.getWorld().unloadMap(oldMapID);
+		
+		
 
 		if (spawnPosition.has_value()) {
 			party[0].setPosition(spawnPosition->x, spawnPosition->y);
