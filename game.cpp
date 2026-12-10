@@ -178,6 +178,21 @@ void Game::updateExploration(float dt) {
 		exploration.getWorld().loadMap(targetMapID);
 		exploration.getWorld().setCurrentMap(targetMapID);
 		exploration.getWorld().unloadMap(oldMapID);
+		std::cout << "Camera center: "
+			<< exploration.getCamera().getCenter().x << ", "
+			<< exploration.getCamera().getCenter().y << std::endl;
+
+		std::cout << "Camera size: "
+			<< exploration.getCamera().getSize().x << ", "
+			<< exploration.getCamera().getSize().y << std::endl;
+
+		sf::FloatRect cameraBounds = exploration.getCameraBounds();
+
+		std::cout << "Camera bounds: "
+			<< cameraBounds.left << ", "
+			<< cameraBounds.top << " | "
+			<< cameraBounds.width << ", "
+			<< cameraBounds.height << std::endl;
 		
 		
 

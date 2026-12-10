@@ -89,6 +89,7 @@ void Exploration::updateCurrentMap() {
 
 			if (map->getID() != world.getCurrentMapID()) {
 				world.setCurrentMap(map->getID());
+				std::cout << "Setting new current map: " << map->getID() << std::endl;
 			}
 
 			break;
@@ -335,7 +336,7 @@ void FieldMenu::handleStatusScreen(const InputHandler& inputHandler, std::vector
 	}
 }
 
-sf::FloatRect& Exploration::getCameraBounds() {
+sf::FloatRect Exploration::getCameraBounds() const {
 	sf::Vector2f cameraSize = camera.getSize();
 	sf::Vector2f cameraTopLeft = camera.getCenter() - cameraSize / 2.f;
 

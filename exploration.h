@@ -95,5 +95,6 @@ public:
 	void updateCurrentMap();
 	void savePlayerPosition(const sf::Vector2f& pos) { playerPosition = pos; }
 	World& getWorld() { return world; }
-	sf::FloatRect& getCameraBounds();
+	sf::FloatRect getCameraBounds() const;
+	sf::View& getCamera() { return camera; }
 };

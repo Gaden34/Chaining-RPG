@@ -57,6 +57,8 @@ void World::loadMapData() {
 		mapDefinitions[mapData.id] = mapData;
 		std::cout << mapData.id << " loaded." << std::endl;
 	}
+
+	std::cout << "Total map definitions loaded: " << mapDefinitions.size() << std::endl;
 }
 
 void World::loadMap(const std::string& mapID) {
@@ -80,8 +82,7 @@ void World::loadMap(const std::string& mapID) {
 
 	drawExteriorDarkened = mapData.darkenOutside;
 
-	auto newMap = std::make_unique<Map>(mapData);
-	loadedMaps.push_back(std::move(newMap));
+	loadedMaps.push_back(std::make_unique<Map>(mapData));
 
 	std::cout << "Loaded map: " << mapID << std::endl;
 	std::cout << "Loaded maps: " << loadedMaps.size() << std::endl;
@@ -98,13 +99,13 @@ void World::updateMapLoading(const sf::FloatRect& cameraBounds) {
 	if (worldMode == WorldMode::Interior) {
 		return;
 	}
-	float buffer = 100.f;
+	float buffer = 200.f;
 
 	sf::FloatRect loadingBounds(
 		cameraBounds.left - buffer,
 		cameraBounds.top - buffer,
-		cameraBounds.width + 2 * buffer,
-		cameraBounds.height + 2 * buffer
+		cameraBounds.width + buffer,
+		cameraBounds.height + buffer
 	);
 
 	for (const auto& [mapID, mapData] : mapDefinitions) {
