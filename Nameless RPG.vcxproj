@@ -73,6 +73,7 @@
   <ItemGroup>
     <None Include=".github\copilot-instructions.md" />
     <None Include="animations.json" />
+    <None Include="enemySpawns.json" />
     <None Include="items.json" />
     <None Include="maps.json" />
     <None Include="packages.config" />

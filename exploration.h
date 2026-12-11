@@ -7,11 +7,19 @@
 #include "messageLog.h"
 #include "menu.h"
 #include "submenuScreen.h"
+#include "enemySpawns.json"
 
 
 constexpr unsigned VirtualWidth = 640;
 constexpr unsigned VirtualHeight = 360;
 class InputHandler;
+
+struct SpawnPool {
+	std::string id;
+	std::string mapID;
+	std::vector<std::string> enemies;
+	int weight;
+};
 
 enum class ExplorationState {
 	Exploring,
@@ -60,6 +68,18 @@ public:
 	FieldMenu::Option getSelectedOption() const { return static_cast<FieldMenu::Option>(getSelectedIndex()); }
 	FieldMenuState getCurrentState() const { return currentState; }
 	void setCurrentState(FieldMenuState state) { currentState = state; }
+
+};
+
+class SpawnSystem {
+private:
+	std::vector<SpawnPool> spawnPools;
+
+public:
+	SpawnSystem();
+	void loadSpawnPools();
+	SpawnPool getSpawnPool(const std::string& id) const;
+	
 
 };
 

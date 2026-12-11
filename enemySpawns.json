@@ -1,0 +1,18 @@
+{
+  "spawnPools": [
+    {
+      "id": "BurumiaForest1",
+      "map": "BurumiaForestMap",
+      "enemies": [
+        {
+          "enemyID": "Snake",
+          "weight": 50
+        },
+        {
+          "enemyID": "Bat",
+          "weight": 50
+        }
+      ]
+    }
+  ]
+}
