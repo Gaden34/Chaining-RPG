@@ -1,7 +1,25 @@
 {
   "spawnPools": [
     {
-      "id": "BurumiaForest1",
+      "id": "Burumia",
+      "map": "BurumiaMap",
+      "enemies": [
+        {
+          "enemyID": "Mandaro",
+          "weight": 30
+        },
+        {
+          "enemyID": "Knight",
+          "weight": 30
+        },
+        {
+          "enemyID": "Bat",
+          "weight": 40
+        }
+      ]
+    },
+    {
+      "id": "BurumiaForest",
       "map": "BurumiaForestMap",
       "enemies": [
         {

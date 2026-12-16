@@ -7,18 +7,21 @@
 #include "messageLog.h"
 #include "menu.h"
 #include "submenuScreen.h"
-#include "enemySpawns.json"
 
 
 constexpr unsigned VirtualWidth = 640;
 constexpr unsigned VirtualHeight = 360;
 class InputHandler;
 
+struct EnemySpawn {
+	std::string enemyID;
+	int weight;
+};
+
 struct SpawnPool {
 	std::string id;
 	std::string mapID;
-	std::vector<std::string> enemies;
-	int weight;
+	std::vector<EnemySpawn> enemies;
 };
 
 enum class ExplorationState {

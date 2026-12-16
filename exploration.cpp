@@ -1,7 +1,11 @@
 #include "exploration.h"
 #include "inputHandler.h"
+#include <nlohmann/json.hpp>
 #include <algorithm>
 #include <iostream>
+#include <fstream>
+
+using json = nlohmann::json;
 
 Exploration::Exploration(std::mt19937& rng, std::vector<Player>& party, MessageLog& messageLog)
 	: rng(rng), party(party), messageLog(messageLog) {
@@ -344,3 +348,26 @@ sf::FloatRect Exploration::getCameraBounds() const {
 	return cameraBounds;
 }
 
+void SpawnSystem::loadSpawnPools() {
+	std::ifstream file("enemySpawns.json");
+
+	if (!file.is_open()) {
+		std::cerr << "Failed to open enemySpawns.json" << std::endl;
+		return;
+	}
+
+	json data;
+	file >> data;
+	for (const auto& poolJson : data["spawnPools"]) {
+		SpawnPool pool;
+		pool.id = poolJson.value("id", "");
+		pool.mapID = poolJson.value("mapID", "");
+		for (const auto& enemyJson : poolJson["enemies"]) {
+			EnemySpawn spawn;
+			spawn.enemyID = enemyJson.value("enemyID", "");
+			spawn.weight = enemyJson.value("weight", 1);
+			pool.enemies.push_back(spawn);
+		}
+		spawnPools.push_back(pool);
+	}
+}
