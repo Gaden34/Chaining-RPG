@@ -1,6 +1,7 @@
 #pragma once
 #include <random>
 #include <SFML/Graphics.hpp>
+#include <unordered_map>
 #include "world.h"
 #include "map.h"
 #include "player.h"
@@ -76,7 +77,7 @@ public:
 
 class SpawnSystem {
 private:
-	std::vector<SpawnPool> spawnPools;
+	std::unordered_map<std::string, std::vector<SpawnPool>> spawnPools;
 
 public:
 	SpawnSystem();
@@ -98,6 +99,7 @@ private:
 	FieldMenu fieldMenu;
 	ItemMenu itemMenu;
 	StatusScreen statusScreen;
+	SpawnSystem spawnSystem;
 	ExplorationState currentState = ExplorationState::Exploring;
 
 	void setCamera(Player& player);

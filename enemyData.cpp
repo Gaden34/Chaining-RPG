@@ -2,12 +2,12 @@
 
 EnemyData knight{
 	"Knight",
-	63,
-	10,
-	8,
-	5,
-	25,
-	100.f,
+	63, //maxHp
+	10, //maxMp
+	8, //attack
+	5, //mAttack
+	25, //expValue
+	100.f, //moveSpeed
 	"assets/enemyknight.png",
 	{
 		{ ItemID::ThrowingKnife, 1 },
@@ -34,13 +34,28 @@ EnemyData mandaro{
 	"Mandaro",
 	65,
 	12,
-	10,
-	8,
+	15,
+	17,
 	35,
 	120.f,
 	"assets/MandaroSprite.png",
 	{
 		{ ItemID::MandaroCrown, 2 },
 		{ ItemID::Ether, 1 }
+	}
+};
+
+EnemyData snake{
+	"Snake",
+	75,
+	15,
+	20,
+	5,
+	40,
+	130.f,
+	"assets/SnakeSprite.png",
+	{
+		//{ ItemID::SnakeScale, 1 },
+		{ ItemID::Potion, 1 }
 	}
 };

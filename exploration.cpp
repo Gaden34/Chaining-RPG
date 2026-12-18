@@ -361,13 +361,13 @@ void SpawnSystem::loadSpawnPools() {
 	for (const auto& poolJson : data["spawnPools"]) {
 		SpawnPool pool;
 		pool.id = poolJson.value("id", "");
-		pool.mapID = poolJson.value("mapID", "");
+		pool.mapID = poolJson.value("map", "");
 		for (const auto& enemyJson : poolJson["enemies"]) {
 			EnemySpawn spawn;
 			spawn.enemyID = enemyJson.value("enemyID", "");
 			spawn.weight = enemyJson.value("weight", 1);
 			pool.enemies.push_back(spawn);
 		}
-		spawnPools.push_back(pool);
+		spawnPools[pool.mapID].push_back(pool);
 	}
 }
