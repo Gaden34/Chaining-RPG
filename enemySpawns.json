@@ -3,6 +3,12 @@
     {
       "id": "Burumia",
       "map": "BurumiaMap",
+      "coordinates": {
+        "x": 0,
+        "y": 0,
+        "width": 960,
+        "height": 640
+      },
       "enemies": [
         {
           "enemyID": "Mandaro",
@@ -21,6 +27,12 @@
     {
       "id": "BurumiaForest",
       "map": "BurumiaForestMap",
+      "coordinates": {
+        "x": 0,
+        "y": 0,
+        "width": 960,
+        "height": 640
+      },
       "enemies": [
         {
           "enemyID": "Snake",

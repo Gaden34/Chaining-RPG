@@ -16,6 +16,7 @@
 #include "animation.h"
 
 class Inventory;
+class SpawnPool;
 
 enum class CombatState {
 	PlayerTurn,
@@ -85,7 +86,7 @@ struct CombatVisualEffect {
 	EffectAnchor anchor = EffectAnchor::Target;
 };
 
-struct EnemySpawn {
+struct EncounterEntry {
 	const EnemyData* data = nullptr;
 	int count = 1;
 };
@@ -166,7 +167,7 @@ public:
 	Combat(std::vector<Player>& p, MessageLog& m, std::mt19937& rng);
 	void update(float dt, const InputHandler& input);
 	void draw(sf::RenderTarget& target);
-	void start();
+	void start(const SpawnPool* spawnPool);
 	//void start(const EnemyData& data) { start({ EnemySpawn{ &data, 1 } }); }
 	CombatState getState();
 	bool isVictoryDisplayComplete();
@@ -206,7 +207,8 @@ private:
 	void updateSkillEffect(float dt);
 	void updatePendingSkills(float dt);
 	void drawSkillEffect(sf::RenderTarget& target);
-	std::vector<EnemySpawn> makeRandomEncounter();
+	const EnemyData* getEnemyData(const std::string& enemyID) const;
+	std::vector<EncounterEntry> makeRandomEncounter(const SpawnPool* spawnPool);
 	void handleDeath(Character& character);
 	void eraseDeadEnemies();
 	void advanceActivePlayer();

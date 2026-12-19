@@ -29,6 +29,7 @@ public:
 	void unloadMap(const std::string& mapID);
 	void setCurrentMap(const std::string& mapID);
 	std::string getCurrentMapID() const { return currentMapID; }
+	const Map& getCurrentMap() const { return *currentMap; }
 	WorldMode getWorldMode() const { return worldMode; }
 	std::vector<std::unique_ptr<Map>>& getLoadedMaps();
 	bool isMapLoaded(const std::string& mapID) const;

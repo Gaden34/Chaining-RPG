@@ -1,6 +1,7 @@
 #include "combat.h"
 #include "item.h"
 #include "textUtils.h"
+#include "exploration.h"
 #include <iostream>
 #include <algorithm>
 
@@ -110,8 +111,8 @@ case CombatState::ChoosingQueuedActions:
 
 }
 
-void Combat::start() {
-	auto encounter = makeRandomEncounter();
+void Combat::start(const SpawnPool* spawnPool) {
+	auto encounter = makeRandomEncounter(spawnPool);
 	currentState = CombatState::PlayerTurn;
 	activePlayerIndex = 0;
 	activeEnemyIndex = 0;
@@ -132,12 +133,12 @@ void Combat::start() {
 	itemMenu.reset();
 	enemies.clear();
 
-	for (const EnemySpawn& spawn : encounter) {
-		if (spawn.data == nullptr || spawn.count <= 0) {
-			continue; // Skip invalid spawns
+	for (const EncounterEntry& entry : encounter) {
+		if (entry.data == nullptr || entry.count <= 0) {
+			continue; // Skip invalid entries
 		}
-		for (int i = 0; i < spawn.count; ++i) {
-			enemies.emplace_back(*spawn.data);
+		for (int i = 0; i < entry.count; ++i) {
+			enemies.emplace_back(*entry.data);
 			// assign a stable instance id so queued actions can later resolve
 			enemies.back().setInstanceId(nextEnemyInstanceId++);
 		}
@@ -1247,25 +1248,36 @@ void Combat::updateEnemyAnimation(float dt) {
 
 }
 
-std::vector<EnemySpawn> Combat::makeRandomEncounter() {
-	std::vector<EnemySpawn> encounter;
+const EnemyData* Combat::getEnemyData(const std::string& enemyID) const {
 
+	if (enemyID == "Knight") return &knight;
+	if (enemyID == "Bat") return &bat;
+	if (enemyID == "Mandaro") return &mandaro;
+	if (enemyID == "Snake") return &snake;
+
+	return nullptr;
+}
+
+std::vector<EncounterEntry> Combat::makeRandomEncounter(const SpawnPool* spawnPool) {
+	std::vector<EncounterEntry> encounter;
+
+	if (!spawnPool || spawnPool->enemies.empty()) {
+		return encounter;
+	}
+
+	std::vector<int> weights;
+	for (const auto& enemy : spawnPool->enemies) {
+		weights.push_back(enemy.weight);
+	}
+
+	std::discrete_distribution<> distribution(weights.begin(), weights.end());
 	int numEnemies = randomRange(1, 3);
+	
 	for (int i = 0; i < numEnemies; ++i) {
-		int enemyType = randomRange(0, 2);
-		switch (enemyType) {
-		case 0:
-			encounter.push_back({ &knight, 1});
-			break;
-		case 1:
-			encounter.push_back({ &bat, 1 });
-			break;
-		case 2:
-			encounter.push_back({ &mandaro, 1 });
-			break;
-		default:
-			break;
-		}
+		int selectedIndex = distribution(rng);
+		const std::string& enemyID = spawnPool->enemies[selectedIndex].enemyID;
+		const EnemyData* data = getEnemyData(enemyID);
+		encounter.push_back({ data, 1});
 	}
 
 	return encounter;

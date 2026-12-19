@@ -57,6 +57,23 @@ bool Exploration::checkForEncounter(float dt, Player& player) {
 	return false;
 }
 
+const SpawnPool* Exploration::getCurrentSpawnPool() const {
+	const auto* spawnPoolsForMap = spawnSystem.getMapSpawnPools(world.getCurrentMapID());
+	if (!spawnPoolsForMap || spawnPoolsForMap->empty()) {
+		return nullptr;
+	}
+	sf::Vector2f playerPos = world.getCurrentMap().worldToLocalPosition(party[0].Character::getGlobalBounds().getPosition());
+	for (const auto& pool : *spawnPoolsForMap) {
+		if (playerPos.x >= pool.bounds.left &&
+			playerPos.x < pool.bounds.left + pool.bounds.width &&
+			playerPos.y >= pool.bounds.top &&
+			playerPos.y < pool.bounds.top + pool.bounds.height) {
+			return &pool;
+		}
+	}
+	return nullptr;
+}
+
 MapTransition* Exploration::getTransitionAtPosition(const sf::FloatRect& currentBounds, const sf::FloatRect& previousBounds, const std::optional<TransitionDirection>& horizontal, const std::optional<TransitionDirection>& vertical) {
 	return world.getMapAtPosition(currentBounds.getPosition())->getTransitionAtPosition(currentBounds, previousBounds, horizontal, vertical);
 }
@@ -362,6 +379,12 @@ void SpawnSystem::loadSpawnPools() {
 		SpawnPool pool;
 		pool.id = poolJson.value("id", "");
 		pool.mapID = poolJson.value("map", "");
+		pool.bounds = sf::FloatRect(
+			poolJson["coordinates"].value("x", 0.f),
+			poolJson["coordinates"].value("y", 0.f),
+			poolJson["coordinates"].value("width", 0.f),
+			poolJson["coordinates"].value("height", 0.f)
+		);
 		for (const auto& enemyJson : poolJson["enemies"]) {
 			EnemySpawn spawn;
 			spawn.enemyID = enemyJson.value("enemyID", "");
@@ -370,4 +393,12 @@ void SpawnSystem::loadSpawnPools() {
 		}
 		spawnPools[pool.mapID].push_back(pool);
 	}
+}
+
+const std::vector<SpawnPool>* SpawnSystem::getMapSpawnPools(const std::string& mapID) const {
+	auto it = spawnPools.find(mapID);
+	if (it != spawnPools.end()) {
+		return &it->second;
+	}
+	return nullptr;
 }

@@ -133,7 +133,7 @@ void Game::update(float dt) {
 	case GameState::CombatTest:
 		combatTestSetup.update();
 		if (combatTestSetup.isFinished() && !combatTestSetup.getFieldTest()) {
-			combat.start();
+			combat.start(exploration.getCurrentSpawnPool());
 			currentState = GameState::Combat;
 			combatTestSetup.reset();
 		}
@@ -164,7 +164,7 @@ void Game::updateExploration(float dt) {
 
 	if (!combatTestSetup.getFieldTest()) {
 		if (exploration.checkForEncounter(dt, party[0])) {
-			startCombat();
+			startCombat(exploration.getCurrentSpawnPool());
 		}
 	}
 
@@ -326,10 +326,10 @@ void Game::startExploring() {
 	exploration.start(party[0]);
 }
 
-void Game::startCombat() {
+void Game::startCombat(const SpawnPool* spawnPool) {
 
 		currentState = GameState::Combat;
-		combat.start();
+		combat.start(spawnPool);
 
 }
 

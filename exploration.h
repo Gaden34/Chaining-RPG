@@ -22,6 +22,7 @@ struct EnemySpawn {
 struct SpawnPool {
 	std::string id;
 	std::string mapID;
+	sf::FloatRect bounds;
 	std::vector<EnemySpawn> enemies;
 };
 
@@ -80,9 +81,9 @@ private:
 	std::unordered_map<std::string, std::vector<SpawnPool>> spawnPools;
 
 public:
-	SpawnSystem();
+	SpawnSystem() { loadSpawnPools(); }
 	void loadSpawnPools();
-	SpawnPool getSpawnPool(const std::string& id) const;
+	const std::vector<SpawnPool>* getMapSpawnPools(const std::string& mapID) const;
 	
 
 };
@@ -115,7 +116,7 @@ public:
 	void openFieldMenu(InputHandler& inputHandler);
 	void handleFieldMenu(InputHandler& inputHandler);
 	bool checkForEncounter(float dt, Player& player);
-
+	const SpawnPool* getCurrentSpawnPool() const;
 	MapTransition* getTransitionAtPosition(const sf::FloatRect& currentBounds, const sf::FloatRect& previousBounds, const std::optional<TransitionDirection>& horizontal, const std::optional<TransitionDirection>& vertical);
 	void updateCurrentMap();
 	void savePlayerPosition(const sf::Vector2f& pos) { playerPosition = pos; }

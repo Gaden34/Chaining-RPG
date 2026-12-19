@@ -82,7 +82,7 @@ public:
 	void handleNameSelection();
 	void handleClassSelection(sf::Event event);
 	void startExploring();
-	void startCombat();
+	void startCombat(const SpawnPool* spawnPool);
 	void run();
 
 };
