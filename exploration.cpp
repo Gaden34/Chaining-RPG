@@ -17,6 +17,7 @@ void Exploration::start(Player& player) {
 	world.loadMap("BurumiaMap");
 	player.setPosition(playerPosition.x, playerPosition.y);
 	player.getWalkAnimation().setFrame(1);
+	spawnSystem.getCurrentMapSpawnPoolID(world.getCurrentMapID());
 }
 
 void Exploration::update(float dt, InputHandler& inputHandler) {
@@ -401,4 +402,12 @@ const std::vector<SpawnPool>* SpawnSystem::getMapSpawnPools(const std::string& m
 		return &it->second;
 	}
 	return nullptr;
+}
+
+const void SpawnSystem::getCurrentMapSpawnPoolID(const std::string& mapID) const {
+	auto it = spawnPools.find(mapID);
+	if (it != spawnPools.end() && !it->second.empty()) {
+		std::cout << "Current map spawn pool ID: " << it->second.front().id << std::endl;
+		std::cout << "Current map spawn pool bounds: " << it->second.front().bounds.left << ", " << it->second.front().bounds.top << ", " << it->second.front().bounds.width << ", " << it->second.front().bounds.height << std::endl;
+	}
 }

@@ -84,6 +84,7 @@ public:
 	SpawnSystem() { loadSpawnPools(); }
 	void loadSpawnPools();
 	const std::vector<SpawnPool>* getMapSpawnPools(const std::string& mapID) const;
+	const void getCurrentMapSpawnPoolID(const std::string& mapID) const;
 	
 
 };
